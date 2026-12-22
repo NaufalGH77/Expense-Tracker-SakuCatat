@@ -3,7 +3,7 @@
 Aplikasi web **Pencatat Pengeluaran & Pemasukan Harian** berbasis **Django** dan **Tailwind CSS** yang dirancang sebagai proyek portofolio **Full-Stack Developer**. SakuCatat membantu pengguna mencatat arus kas harian dalam **IDR (`Rp`)**, memantau batas anggaran bulanan, menjadwalkan transaksi berulang otomatis, serta mengeksplorasi ringkasan keuangan melalui **dashboard interaktif**.
 
 > **Live Demo:** *(Tambahkan link PythonAnywhere / Render Anda di sini)*  
-> **Repository:** https://github.com/NaufalGH77/Expense-Tracker-SakuCatat
+> **Repository:** *(Tambahkan link GitHub Anda di sini)*
 
 ---
 
