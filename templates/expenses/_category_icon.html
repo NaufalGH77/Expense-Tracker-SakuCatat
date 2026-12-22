@@ -1,0 +1,36 @@
+{% if icon == 'utensils' %}
+<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M4 3v7a4 4 0 0 0 4 4v7m4-18v7a4 4 0 0 1-4 4m9-11v18m0-18c2.2 0 4 2.2 4 5s-1.8 5-4 5" />
+</svg>
+{% elif icon == 'car' %}
+<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11m-14 0h14m-14 0a2 2 0 0 0-2 2v3a1 1 0 0 0 1 1h1m14-6a2 2 0 0 1 2 2v3a1 1 0 0 1-1 1h-1m-13 0a1.5 1.5 0 1 0 3 0m8 0a1.5 1.5 0 1 0 3 0" />
+</svg>
+{% elif icon == 'bag' %}
+<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M6 8h12l1 12H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2" />
+</svg>
+{% elif icon == 'receipt' %}
+<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6m-6 4h6m-6 4h4" />
+</svg>
+{% elif icon == 'sparkles' %}
+<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3Zm6 11 .9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9L18 14Z" />
+</svg>
+{% elif icon == 'heart' %}
+<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M12 20s-7-4.5-8.5-9A5 5 0 0 1 12 6.5 5 5 0 0 1 20.5 11C19 15.5 12 20 12 20Z" />
+</svg>
+{% elif icon == 'book' %}
+<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Zm0 0V19" />
+</svg>
+{% else %}
+<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+  <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+  <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+  <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+  <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+</svg>
+{% endif %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mx-auto max-w-xl">
+  <div class="mb-4">
+    <a href="{% url 'expenses:dashboard' %}" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900">
+      &larr; {{ t.back_home }}
+    </a>
+  </div>
+
+  <div class="card-surface rounded-3xl p-6 sm:p-7">
+    <h1 class="text-xl font-bold text-slate-900">
+      {% if is_edit %}{{ t.edit_expense_title }}{% else %}{{ t.add_expense_title }}{% endif %}
+    </h1>
+
+    <form method="post" class="mt-5 space-y-4">
+      {% csrf_token %}
+      {% for field in form %}
+      <div>
+        <label for="{{ field.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700">
+          {{ field.label }}
+        </label>
+        {{ field }}
+        {% if field.errors %}
+          <p class="mt-1 text-xs font-medium text-rose-600">{{ field.errors|join:", " }}</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+      <div class="flex items-center justify-end gap-2.5 pt-3">
+        <a href="{% url 'expenses:dashboard' %}" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+          {{ t.cancel }}
+        </a>
+        <button type="submit" class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 cursor-pointer">
+          {% if is_edit %}{{ t.save_changes }}{% else %}{{ t.save }}{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('form[method="post"]');
+    if (!form) return;
+    const typeSelect = form.querySelector('[name="transaction_type"]');
+    const catSelect = form.querySelector('[name="category"]');
+    if (typeSelect && catSelect && typeof syncCategorySelect === 'function') {
+      syncCategorySelect(typeSelect, catSelect, catSelect.value);
+      typeSelect.addEventListener('change', () => syncCategorySelect(typeSelect, catSelect));
+    }
+  });
+</script>
+{% endblock %}

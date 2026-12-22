@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load expense_tags %}
+
+{% block content %}
+<div class="mx-auto max-w-md pt-6">
+  <div class="card-surface rounded-3xl p-6 text-center">
+    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16m-10 4v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
+      </svg>
+    </div>
+
+    <h1 class="mt-4 text-lg font-bold text-slate-900">{{ t.confirm_delete_title }}</h1>
+    <p class="mt-2 text-sm text-slate-500">
+      {{ expense.title }} &mdash; <strong class="text-slate-900 tabular-nums">{{ expense.amount|idr }}</strong>
+    </p>
+    <p class="mt-1 text-xs text-slate-400">{{ expense.expense_date|date_group_label:lang }}</p>
+
+    <form method="post" class="mt-6 flex items-center justify-center gap-3">
+      {% csrf_token %}
+      <a href="{% url 'expenses:dashboard' %}" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+        {{ t.cancel }}
+      </a>
+      <button type="submit" class="rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 cursor-pointer">
+        {{ t.delete }}
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

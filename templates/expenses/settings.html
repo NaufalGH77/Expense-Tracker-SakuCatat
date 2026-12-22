@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl space-y-5">
+  <div>
+    <h1 class="text-xl font-bold text-slate-900">{{ t.settings_title }}</h1>
+    <p class="mt-1 text-sm text-slate-500">{{ t.settings_subtitle }}</p>
+  </div>
+
+  <!-- Account Profile Section -->
+  <section class="card-surface rounded-3xl p-5 sm:p-6">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900">{{ t.profile_section }}</h2>
+        <p class="mt-1 text-xs text-slate-500">{{ t.profile_desc }}</p>
+      </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="mt-5 space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_profile">
+
+      <!-- Avatar Picker & Preview -->
+      <div class="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+        <div class="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-white shadow-sm hero-lavender flex items-center justify-center text-white text-xl font-bold">
+          {% if profile.avatar %}
+            <img id="avatarPreviewImg" src="{{ profile.avatar.url }}" alt="{{ request.user.username }}" class="h-full w-full object-cover">
+          {% else %}
+            <img id="avatarPreviewImg" src="" alt="" class="hidden h-full w-full object-cover">
+            <span id="avatarInitials">{{ request.user.username|slice:":1"|upper }}</span>
+          {% endif %}
+        </div>
+
+        <div class="flex-1 min-w-[180px]">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="avatarFileInput" class="inline-flex items-center rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition cursor-pointer">
+              {{ t.profile_change_photo }}
+            </label>
+            {{ profile_form.avatar }}
+            {% if profile.avatar %}
+            <button type="submit" form="removeAvatarForm" class="inline-flex items-center rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+              {{ t.profile_remove_photo }}
+            </button>
+            {% endif %}
+          </div>
+          <p class="mt-1.5 text-[11px] text-slate-500">{{ t.profile_avatar_hint }}</p>
+          {% if profile_form.avatar.errors %}
+            <p class="mt-1 text-xs font-medium text-rose-600">{{ profile_form.avatar.errors|join:", " }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label for="{{ profile_form.username.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700">
+            {{ profile_form.username.label }}
+          </label>
+          {{ profile_form.username }}
+          {% if profile_form.username.errors %}
+            <p class="mt-1 text-xs font-medium text-rose-600">{{ profile_form.username.errors|join:", " }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <label for="{{ profile_form.first_name.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700">
+            {{ profile_form.first_name.label }}
+          </label>
+          {{ profile_form.first_name }}
+          {% if profile_form.first_name.errors %}
+            <p class="mt-1 text-xs font-medium text-rose-600">{{ profile_form.first_name.errors|join:", " }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div>
+        <label for="{{ profile_form.email.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700">
+          {{ profile_form.email.label }}
+        </label>
+        {{ profile_form.email }}
+        {% if profile_form.email.errors %}
+          <p class="mt-1 text-xs font-medium text-rose-600">{{ profile_form.email.errors|join:", " }}</p>
+        {% endif %}
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="submit" class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition cursor-pointer">
+          {{ t.profile_save_btn }}
+        </button>
+      </div>
+    </form>
+
+    {% if profile.avatar %}
+    <form id="removeAvatarForm" method="post" class="hidden">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="remove_avatar">
+    </form>
+    {% endif %}
+  </section>
+
+  <!-- Language Selection -->
+  <section class="card-surface rounded-3xl p-5 sm:p-6">
+    <h2 class="text-sm font-bold text-slate-900">{{ t.language_section }}</h2>
+    <p class="mt-1 text-xs text-slate-500">{{ t.language_desc }}</p>
+
+    <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <form method="post" action="{% url 'expenses:set_language' 'id' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'expenses:settings' %}">
+        <button type="submit" class="w-full flex items-center justify-between rounded-2xl border p-4 text-left transition cursor-pointer {% if lang == 'id' %}border-violet-500 bg-violetbrand-50/70{% else %}border-slate-200 hover:bg-slate-50{% endif %}">
+          <div>
+            <p class="text-sm font-semibold text-slate-900">{{ t.lang_id_label }}</p>
+            <p class="text-xs text-slate-500">Format: Rp 125.000 &bull; Senin, 22 Des</p>
+          </div>
+          <span class="h-4 w-4 rounded-full border-2 flex items-center justify-center {% if lang == 'id' %}border-violet-600{% else %}border-slate-300{% endif %}">
+            {% if lang == 'id' %}<span class="h-2 w-2 rounded-full bg-violet-600"></span>{% endif %}
+          </span>
+        </button>
+      </form>
+
+      <form method="post" action="{% url 'expenses:set_language' 'en' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'expenses:settings' %}">
+        <button type="submit" class="w-full flex items-center justify-between rounded-2xl border p-4 text-left transition cursor-pointer {% if lang == 'en' %}border-violet-500 bg-violetbrand-50/70{% else %}border-slate-200 hover:bg-slate-50{% endif %}">
+          <div>
+            <p class="text-sm font-semibold text-slate-900">{{ t.lang_en_label }}</p>
+            <p class="text-xs text-slate-500">Format: Rp 125.000 &bull; Monday, 22 Dec</p>
+          </div>
+          <span class="h-4 w-4 rounded-full border-2 flex items-center justify-center {% if lang == 'en' %}border-violet-600{% else %}border-slate-300{% endif %}">
+            {% if lang == 'en' %}<span class="h-2 w-2 rounded-full bg-violet-600"></span>{% endif %}
+          </span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Currency Section -->
+  <section class="card-surface rounded-3xl p-5 sm:p-6 flex items-center justify-between gap-4">
+    <div>
+      <h2 class="text-sm font-bold text-slate-900">{{ t.currency_section }}</h2>
+      <p class="mt-1 text-xs text-slate-500">{{ t.currency_desc }}</p>
+    </div>
+    <span class="shrink-0 rounded-2xl bg-slate-100 px-4 py-2 text-sm font-bold text-slate-900">IDR (Rp)</span>
+  </section>
+
+  <!-- Sample Data Section -->
+  <section class="card-surface rounded-3xl p-5 sm:p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h2 class="text-sm font-bold text-slate-900">{{ t.sample_data_section }}</h2>
+      <p class="mt-1 text-xs text-slate-500">{{ t.sample_data_desc }}</p>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="seed_sample">
+      <button type="submit" class="shrink-0 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition cursor-pointer">
+        {{ t.load_sample_btn }}
+      </button>
+    </form>
+  </section>
+
+  <!-- Sign Out / Account Session Section -->
+  <section class="card-surface rounded-3xl p-5 sm:p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-rose-100">
+    <div>
+      <h2 class="text-sm font-bold text-slate-900">{{ t.account_session_section }}</h2>
+      <p class="mt-1 text-xs text-slate-500">
+        {{ t.account_session_desc }}
+        (<strong class="text-slate-800">{{ request.user.username }}</strong>)
+      </p>
+    </div>
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 transition cursor-pointer">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
+        </svg>
+        <span>{{ t.auth_logout_btn }}</span>
+      </button>
+    </form>
+  </section>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const fileInput = document.getElementById('avatarFileInput');
+    const previewImg = document.getElementById('avatarPreviewImg');
+    const initialsEl = document.getElementById('avatarInitials');
+
+    if (fileInput && previewImg) {
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          previewImg.src = ev.target.result;
+          previewImg.classList.remove('hidden');
+          if (initialsEl) initialsEl.classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,56 @@
+/* Custom polish tokens for SakuCatat */
+:root {
+  --canvas-bg: #f6f7fa;
+  --surface-border: #eceef2;
+  --brand-violet: #7c5cfc;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--canvas-bg);
+  color: #111827;
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-lavender {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 45%),
+    radial-gradient(circle at 12% 90%, rgba(91, 61, 245, 0.45) 0%, rgba(91, 61, 245, 0) 50%),
+    linear-gradient(135deg, #6d4ef2 0%, #8a6eff 55%, #b19eff 100%);
+}
+
+.card-surface {
+  background: #ffffff;
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.03), 0 8px 24px -16px rgba(17, 24, 39, 0.08);
+}
+
+.striped-track {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #e5e7eb,
+    #e5e7eb 4px,
+    #f3f4f6 4px,
+    #f3f4f6 8px
+  );
+}
+
+/* Prevent iOS/Android mobile browsers from auto-zooming on input focus (<16px) */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% load expense_tags %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl space-y-5 min-w-0">
+
+  <!-- Top Grid: Hero Lavender Card + Summary Grid -->
+  <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+
+    <!-- Left: Lavender Balance Hero Card -->
+    <section class="hero-lavender rounded-3xl p-5 sm:p-6 text-white shadow-sm lg:col-span-6 flex flex-col justify-between min-w-0">
+      <div class="flex items-center justify-between gap-2">
+        <a href="{% url 'expenses:settings' %}" class="inline-flex items-center gap-2 rounded-full bg-white/15 pl-1 pr-3 py-1 text-xs font-medium backdrop-blur-sm hover:bg-white/25 transition">
+          <span class="h-6 w-6 overflow-hidden rounded-full bg-white/25 flex items-center justify-center text-[11px] font-bold text-white">
+            {% if user_profile.avatar %}
+              <img src="{{ user_profile.avatar.url }}" alt="{{ request.user.username }}" class="h-full w-full object-cover">
+            {% else %}
+              {{ request.user.username|slice:":1"|upper }}
+            {% endif %}
+          </span>
+          <span class="truncate max-w-[90px]">{{ request.user.first_name|default:request.user.username }}</span>
+        </a>
+
+        <!-- Month Selector Pill -->
+        <div class="inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-1 text-xs font-semibold backdrop-blur-sm">
+          <a href="?month={{ prev_month_param }}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="rounded-full p-1 hover:bg-white/20 transition" title="{{ t.prev_month }}">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6" />
+            </svg>
+          </a>
+          <span class="px-1.5 sm:px-2 whitespace-nowrap">{{ month_start|month_label:lang }}</span>
+          <a href="?month={{ next_month_param }}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="rounded-full p-1 hover:bg-white/20 transition" title="{{ t.next_month }}">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="my-6 sm:my-7 text-center sm:text-left">
+        <p class="text-xs font-medium text-white/85">{{ t.monthly_balance }}</p>
+        <h1 class="mt-1.5 text-3xl sm:text-4xl font-bold tracking-tight tabular-nums break-words">
+          {{ net_balance|idr }}
+        </h1>
+        <div class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/18 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+          {% if week_delta_state == 'down' %}
+            <span class="text-emerald-200">&#9660;</span>
+          {% elif week_delta_state == 'up' %}
+            <span class="text-amber-200">&#9650;</span>
+          {% endif %}
+          <span>{{ week_delta_text }}</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 border-t border-white/15 pt-4 text-xs text-white/85">
+        <span>{{ t.transactions_count }}: <strong class="text-white">{{ transactions_count }} {{ t.items_unit }}</strong></span>
+        <button type="button" onclick="openQuickAddModal()" class="inline-flex items-center gap-1 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-900 shadow-xs hover:bg-slate-100 transition cursor-pointer shrink-0">
+          + {{ t.quick_add }}
+        </button>
+      </div>
+    </section>
+
+    <!-- Right: Your Money Summary Cards + Dark Insight Pill -->
+    <section class="card-surface rounded-3xl p-5 lg:col-span-6 flex flex-col justify-between gap-4 min-w-0">
+      <div class="min-w-0">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900">{{ t.your_money }}</h2>
+          <a href="{% url 'expenses:report' %}" class="inline-flex items-center gap-1 rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
+            {{ t.details }} &rsaquo;
+          </a>
+        </div>
+
+        <div class="mt-3.5 grid grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 min-w-0">
+            <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0-5 5m5-5 5 5" />
+              </svg>
+            </div>
+            <p class="mt-2.5 text-xs text-slate-500">{{ t.income_label }}</p>
+            <p class="mt-0.5 text-sm sm:text-lg font-bold text-slate-900 tabular-nums truncate">{{ monthly_income|idr }}</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 min-w-0">
+            <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m0 0 5-5m-5 5-5-5" />
+              </svg>
+            </div>
+            <p class="mt-2.5 text-xs text-slate-500">{{ t.expense_label }}</p>
+            <p class="mt-0.5 text-sm sm:text-lg font-bold text-slate-900 tabular-nums truncate">{{ monthly_total|idr }}</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 col-span-2 flex items-center justify-between gap-2 min-w-0">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violetbrand-100 text-violetbrand-600">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 17l5-5 4 4 7-8" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs text-slate-500 truncate">{{ t.today_spending }} &bull; {{ t.daily_average }}</p>
+                <p class="text-sm sm:text-base font-bold text-slate-900 tabular-nums truncate">{{ today_total|idr }} &bull; {{ daily_average|idr }}</p>
+              </div>
+            </div>
+            <span class="shrink-0 rounded-full bg-white border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600">
+              {{ transactions_count }} {{ t.items_unit }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dark Insight Strip -->
+      <div class="flex items-center justify-between gap-2 rounded-2xl bg-[#14151A] px-3.5 py-3 text-white min-w-0">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-violetbrand-500/25 text-violet-300 text-xs">&#10022;</span>
+          {% if top_category_insight %}
+            <p class="truncate text-xs font-medium text-slate-100">
+              <span class="text-slate-400">{{ t.insight_prefix }}</span>
+              <strong class="text-white">{{ top_category_insight.name }}</strong>
+              <span class="text-violet-300">({{ top_category_insight.percent }}%)</span>
+            </p>
+          {% else %}
+            <p class="truncate text-xs text-slate-300">{{ t.insight_empty }}</p>
+          {% endif %}
+        </div>
+        {% if top_category_insight %}
+        <span class="shrink-0 text-xs font-semibold text-white tabular-nums">{{ top_category_insight.amount|idr }}</span>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <!-- Filter & Live Search Bar (2-second debounce) -->
+  <section class="card-surface rounded-3xl p-4 sm:p-5 min-w-0">
+    <form id="filterForm" method="get" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <input type="hidden" name="month" value="{{ current_month_param }}">
+
+      <div class="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center min-w-0">
+        <div class="relative flex-1 min-w-0">
+          <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            id="liveSearchInput"
+            type="text"
+            name="q"
+            value="{{ search_query }}"
+            placeholder="{{ t.search_placeholder }}"
+            autocomplete="off"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-3.5 py-2 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-violet-500 focus:outline-none"
+          >
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+          <select id="typeFilterSelect" name="type" class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-base sm:text-sm text-slate-700 focus:bg-white focus:border-violet-500 focus:outline-none">
+            <option value="">{{ t.type_all }}</option>
+            <option value="expense" {% if selected_type == 'expense' %}selected{% endif %}>{{ t.expense_label }}</option>
+            <option value="income" {% if selected_type == 'income' %}selected{% endif %}>{{ t.income_label }}</option>
+          </select>
+
+          <select id="categoryFilterSelect" name="category" class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-base sm:text-sm text-slate-700 focus:bg-white focus:border-violet-500 focus:outline-none">
+            <option value="">{{ t.all_categories }}</option>
+            {% for cat in categories %}
+              <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>
+                {{ cat|cat_name:lang }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-2">
+        <span id="searchStatusBadge" class="hidden text-xs font-medium text-violet-600">{{ t.searching_label }}</span>
+        <div class="flex items-center gap-2">
+          <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition cursor-pointer">
+            {{ t.filter_btn }}
+          </button>
+          {% if selected_category or selected_type or search_query %}
+          <a href="?month={{ current_month_param }}" class="rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+            {{ t.reset_btn }}
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- Grouped Daily Transactions -->
+  <section id="transactionsSection" class="space-y-4 min-w-0">
+    {% include "expenses/_transactions_list.html" %}
+  </section>
+
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('liveSearchInput');
+    const typeSelect = document.getElementById('typeFilterSelect');
+    const catSelect = document.getElementById('categoryFilterSelect');
+    const filterForm = document.getElementById('filterForm');
+    const txSection = document.getElementById('transactionsSection');
+    const statusBadge = document.getElementById('searchStatusBadge');
+    let debounceTimer = null;
+
+    async function fetchFilteredTransactions() {
+      const params = new URLSearchParams(new FormData(filterForm));
+      params.set('partial', '1');
+      if (statusBadge) statusBadge.classList.remove('hidden');
+
+      try {
+        const resp = await fetch(`?${params.toString()}`, {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if (resp.ok && txSection) {
+          txSection.innerHTML = await resp.text();
+        }
+      } finally {
+        if (statusBadge) statusBadge.classList.add('hidden');
+      }
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        if (statusBadge) statusBadge.classList.remove('hidden');
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(fetchFilteredTransactions, 2000);
+      });
+    }
+
+    if (typeSelect) {
+      typeSelect.addEventListener('change', fetchFilteredTransactions);
+    }
+    if (catSelect) {
+      catSelect.addEventListener('change', fetchFilteredTransactions);
+    }
+  });
+</script>
+{% endblock %}
