@@ -48,7 +48,7 @@
           </div>
 
           <div class="mt-4 h-3 w-full overflow-hidden rounded-full striped-track">
-            <div class="h-full rounded-full transition-all {% if overall_budget.status == 'danger' %}bg-rose-500{% elif overall_budget.status == 'warning' %}bg-orange-500{% else %}bg-emerald-500{% endif %}" style="width: {{ overall_budget.bar_width }}%;"></div>
+            <div class="progress-fill h-full rounded-full transition-all {% if overall_budget.status == 'danger' %}bg-rose-500{% elif overall_budget.status == 'warning' %}bg-orange-500{% else %}bg-emerald-500{% endif %}" style="width: {{ overall_budget.bar_width }}%;"></div>
           </div>
 
           <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500">
@@ -93,7 +93,7 @@
               </div>
 
               <div class="mt-3 h-2 w-full overflow-hidden rounded-full striped-track">
-                <div class="h-full rounded-full {% if item.status == 'danger' %}bg-rose-500{% elif item.status == 'warning' %}bg-orange-500{% else %}bg-emerald-500{% endif %}" style="width: {{ item.bar_width }}%;"></div>
+                <div class="progress-fill h-full rounded-full {% if item.status == 'danger' %}bg-rose-500{% elif item.status == 'warning' %}bg-orange-500{% else %}bg-emerald-500{% endif %}" style="width: {{ item.bar_width }}%;"></div>
               </div>
             </div>
             {% endfor %}

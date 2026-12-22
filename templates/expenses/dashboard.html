@@ -8,7 +8,7 @@
   <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
 
     <!-- Left: Lavender Balance Hero Card -->
-    <section class="hero-lavender rounded-3xl p-5 sm:p-6 text-white shadow-sm lg:col-span-6 flex flex-col justify-between min-w-0">
+    <section class="hero-lavender animate-fade-up rounded-3xl p-5 sm:p-6 text-white shadow-sm lg:col-span-6 flex flex-col justify-between min-w-0">
       <div class="flex items-center justify-between gap-2">
         <a href="{% url 'expenses:settings' %}" class="inline-flex items-center gap-2 rounded-full bg-white/15 pl-1 pr-3 py-1 text-xs font-medium backdrop-blur-sm hover:bg-white/25 transition">
           <span class="h-6 w-6 overflow-hidden rounded-full bg-white/25 flex items-center justify-center text-[11px] font-bold text-white">
@@ -61,7 +61,7 @@
     </section>
 
     <!-- Right: Your Money Summary Cards + Dark Insight Pill -->
-    <section class="card-surface rounded-3xl p-5 lg:col-span-6 flex flex-col justify-between gap-4 min-w-0">
+    <section class="card-surface animate-fade-up-delay rounded-3xl p-5 lg:col-span-6 flex flex-col justify-between gap-4 min-w-0">
       <div class="min-w-0">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-semibold text-slate-900">{{ t.your_money }}</h2>
@@ -215,6 +215,9 @@
         });
         if (resp.ok && txSection) {
           txSection.innerHTML = await resp.text();
+          txSection.classList.remove('animate-fade-up');
+          void txSection.offsetWidth;
+          txSection.classList.add('animate-fade-up');
         }
       } finally {
         if (statusBadge) statusBadge.classList.add('hidden');
@@ -225,7 +228,7 @@
       searchInput.addEventListener('input', () => {
         if (statusBadge) statusBadge.classList.remove('hidden');
         clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(fetchFilteredTransactions, 2000);
+        debounceTimer = setTimeout(fetchFilteredTransactions, 500);
       });
     }
 

@@ -23,7 +23,7 @@
 
     <div class="space-y-2">
       {% for expense in day_group.items %}
-      <article class="card-surface rounded-2xl p-3.5 sm:px-4 flex items-center justify-between gap-2.5 hover:border-slate-300/80 transition min-w-0">
+      <article class="card-surface tx-card rounded-2xl p-3.5 sm:px-4 flex items-center justify-between gap-2.5 hover:border-slate-300/80 min-w-0">
         <div class="flex items-center gap-3 min-w-0 flex-1">
           <div class="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl" style="background-color: {{ expense.category.color|soft_bg }}; color: {{ expense.category.color }};">
             {% include "expenses/_category_icon.html" with icon=expense.category.icon %}

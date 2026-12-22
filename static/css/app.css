@@ -54,3 +54,162 @@ body {
     font-size: 16px !important;
   }
 }
+
+
+/* Micro-interactions & Animations */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes progressGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-up-delay {
+  animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+}
+
+.toast-item {
+  animation: toastIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.modal-panel-sheet {
+  animation: sheetSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (min-width: 640px) {
+  .modal-panel-sheet {
+    animation: modalScaleIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+.modal-panel-scale {
+  animation: modalScaleIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.progress-fill {
+  transform-origin: left center;
+  animation: progressGrow 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.tx-card {
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.tx-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px -12px rgba(17, 24, 39, 0.18);
+}
+
+.btn-press {
+  transition: transform 0.14s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-press:active {
+  transform: scale(0.97);
+}
+
+
+/* Modal Slide-In & Slide-Out */
+@keyframes backdropFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes backdropFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes sheetSlideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes modalSlideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+}
+
+.modal-backdrop-anim {
+  animation: backdropFadeIn 0.22s ease both;
+}
+
+.modal-backdrop-anim.is-closing {
+  animation: backdropFadeOut 0.22s ease both;
+}
+
+.modal-backdrop-anim.is-closing .modal-panel-sheet {
+  animation: sheetSlideOut 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@media (min-width: 640px) {
+  .modal-backdrop-anim.is-closing .modal-panel-sheet {
+    animation: modalSlideOut 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+}
+
+.modal-backdrop-anim.is-closing .modal-panel-scale {
+  animation: modalSlideOut 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+}

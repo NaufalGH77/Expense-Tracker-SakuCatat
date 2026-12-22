@@ -25,7 +25,7 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261222c">
 </head>
 <body class="min-h-screen pb-24 md:pb-8">
 
@@ -228,8 +228,8 @@
   {{ categories_meta|json_script:"categories-meta-data" }}
 
   <!-- Shared Add / Edit Transaction Pop-up Modal -->
-  <div id="quickAddModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/45 p-0 sm:p-4 backdrop-blur-xs">
-    <div class="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto">
+  <div id="quickAddModal" class="modal-backdrop-anim fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/45 p-0 sm:p-4 backdrop-blur-xs">
+    <div class="modal-panel-sheet w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
         <h3 id="txModalTitle" class="text-lg font-bold text-slate-900">{{ t.add_expense_title }}</h3>
         <button type="button" onclick="closeQuickAddModal()" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
@@ -283,8 +283,8 @@
   </div>
 
   <!-- Delete Confirmation Pop-up Modal -->
-  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs">
-    <div class="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl border border-slate-100">
+  <div id="deleteConfirmModal" class="modal-backdrop-anim fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs">
+    <div class="modal-panel-scale w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl border border-slate-100">
       <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16m-10 4v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
@@ -360,7 +360,7 @@
       if (dateInput) dateInput.value = DEFAULT_DATE_TODAY;
       syncCategorySelect(typeSelect, catSelect);
 
-      modal.classList.remove('hidden');
+      modal.classList.remove('hidden', 'is-closing');
       modal.classList.add('flex');
     }
 
@@ -384,16 +384,25 @@
       form.querySelector('[name="payment_method"]').value = btn.dataset.payment || 'qris';
       form.querySelector('[name="notes"]').value = btn.dataset.notes || '';
 
-      modal.classList.remove('hidden');
+      modal.classList.remove('hidden', 'is-closing');
       modal.classList.add('flex');
     }
 
-    function closeQuickAddModal() {
-      const modal = document.getElementById('quickAddModal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+    function closeModalWithSlideOut(modal, onDone) {
+      if (!modal || modal.classList.contains('hidden')) {
+        if (onDone) onDone();
+        return;
       }
+      modal.classList.add('is-closing');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex', 'is-closing');
+        if (onDone) onDone();
+      }, 220);
+    }
+
+    function closeQuickAddModal() {
+      closeModalWithSlideOut(document.getElementById('quickAddModal'));
     }
 
     function openDeleteModal(btn) {
@@ -406,20 +415,16 @@
       document.getElementById('deleteModalAmount').textContent = btn.dataset.amount;
       document.getElementById('deleteModalDate').textContent = btn.dataset.date;
 
-      modal.classList.remove('hidden');
+      modal.classList.remove('hidden', 'is-closing');
       modal.classList.add('flex');
     }
 
     function closeDeleteModal() {
-      const modal = document.getElementById('deleteConfirmModal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
+      closeModalWithSlideOut(document.getElementById('deleteConfirmModal'));
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      // Wire dynamic category filtering inside the modal
+      // Wire dynamic category filtering and slide-out on save inside the modal
       const modalForm = document.getElementById('txModalForm');
       if (modalForm) {
         const typeSelect = modalForm.querySelector('[name="transaction_type"]');
@@ -428,6 +433,27 @@
           syncCategorySelect(typeSelect, catSelect);
           typeSelect.addEventListener('change', () => syncCategorySelect(typeSelect, catSelect));
         }
+
+        modalForm.addEventListener('submit', (e) => {
+          if (modalForm.dataset.submitting === '1') return;
+          e.preventDefault();
+          modalForm.dataset.submitting = '1';
+          closeModalWithSlideOut(document.getElementById('quickAddModal'), () => {
+            modalForm.submit();
+          });
+        });
+      }
+
+      const deleteForm = document.getElementById('deleteConfirmForm');
+      if (deleteForm) {
+        deleteForm.addEventListener('submit', (e) => {
+          if (deleteForm.dataset.submitting === '1') return;
+          e.preventDefault();
+          deleteForm.dataset.submitting = '1';
+          closeModalWithSlideOut(document.getElementById('deleteConfirmModal'), () => {
+            deleteForm.submit();
+          });
+        });
       }
 
       // Auto-dismiss toast notifications after 4 seconds
