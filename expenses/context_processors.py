@@ -11,8 +11,13 @@ def app_context(request):
     if getattr(request, 'resolver_match', None):
         url_name = request.resolver_match.url_name or ''
 
+    theme = request.session.get('ui_theme', 'light')
+    if theme not in ('light', 'dark'):
+        theme = 'light'
+
     context = {
         'lang': lang,
+        'theme': theme,
         't': get_translations(lang),
         'active_url': url_name,
         'currency_code': 'IDR',

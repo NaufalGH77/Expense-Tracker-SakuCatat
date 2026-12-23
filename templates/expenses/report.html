@@ -84,7 +84,16 @@
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {% for cat in category_breakdown %}
-      <div class="card-surface rounded-2xl p-4 space-y-3">
+      <button
+        type="button"
+        onclick="openCategoryDetailModal(this)"
+        data-cat-id="{{ cat.id }}"
+        data-cat-name="{{ cat.name|escape }}"
+        data-cat-total="{{ cat.amount|idr }}"
+        data-cat-percent="{{ cat.percent }}"
+        data-cat-color="{{ cat.color }}"
+        class="card-surface tx-card rounded-2xl p-4 space-y-3 text-left w-full cursor-pointer hover:border-violet-300 transition"
+      >
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl" style="background-color: {{ cat.color|soft_bg }}; color: {{ cat.color }};">
@@ -95,17 +104,42 @@
               <p class="text-xs text-slate-500">{{ cat.percent }}% {{ t.report_of_total }}</p>
             </div>
           </div>
-          <p class="shrink-0 text-sm font-bold text-slate-900 tabular-nums">{{ cat.amount|idr }}</p>
+          <div class="flex items-center gap-2 shrink-0">
+            <p class="text-sm font-bold text-slate-900 tabular-nums">{{ cat.amount|idr }}</p>
+            <span class="text-slate-400 text-xs">&rsaquo;</span>
+          </div>
         </div>
 
         <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
           <div class="progress-fill h-full rounded-full" style="width: {{ cat.percent }}%; background-color: {{ cat.color }};"></div>
         </div>
-      </div>
+      </button>
       {% endfor %}
     </div>
   </section>
 
+  <!-- Category Detail Pop-up Modal (Bottom Sheet on Mobile, Medium Modal on Desktop) -->
+  <div id="categoryDetailModal" onclick="if (event.target === this) closeCategoryDetailModal()" class="modal-backdrop-anim fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 p-0 sm:p-4 backdrop-blur-xs">
+    <div class="modal-panel-sheet w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white px-5 pt-3 pb-6 sm:p-6 shadow-2xl border border-slate-100 max-h-[78vh] sm:max-h-[82vh] flex flex-col">
+      <!-- Mobile Drag Handle -->
+      <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200 sm:hidden shrink-0"></div>
+
+      <div class="flex items-center justify-between pb-3.5 border-b border-slate-100 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="catModalDot" class="h-3 w-3 rounded-full shrink-0"></span>
+          <div class="min-w-0">
+            <h3 id="catModalTitle" class="truncate text-base sm:text-lg font-bold text-slate-900"></h3>
+            <p id="catModalSubtitle" class="text-xs text-slate-500 tabular-nums"></p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCategoryDetailModal()" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div id="catModalList" class="mt-3.5 space-y-2.5 overflow-y-auto min-h-0 flex-1 pr-0.5"></div>
+    </div>
+  </div>
+
+  {{ category_transactions_map|json_script:"category-tx-map" }}
   {{ chart_labels|json_script:"donut-labels" }}
   {{ chart_values|json_script:"donut-values" }}
   {{ chart_colors|json_script:"donut-colors" }}
@@ -114,77 +148,149 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script>
-    const formatIDR = (val) => 'Rp ' + Number(val).toLocaleString('id-ID');
+    window.openCategoryDetailModal = function(btn) {
+      const modal = document.getElementById('categoryDetailModal');
+      const listEl = document.getElementById('catModalList');
+      const mapEl = document.getElementById('category-tx-map');
+      if (!modal || !listEl || !mapEl) return;
 
-    const donutLabels = JSON.parse(document.getElementById('donut-labels').textContent);
-    const donutValues = JSON.parse(document.getElementById('donut-values').textContent);
-    const donutColors = JSON.parse(document.getElementById('donut-colors').textContent);
-
-    new Chart(document.getElementById('categoryDonutChart'), {
-      type: 'doughnut',
-      data: {
-        labels: donutLabels,
-        datasets: [{
-          data: donutValues,
-          backgroundColor: donutColors,
-          borderWidth: 3,
-          borderColor: '#ffffff',
-          borderRadius: 8,
-          spacing: 3,
-        }]
-      },
-      options: {
-        cutout: '72%',
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              label: (ctx) => `${ctx.label}: ${formatIDR(ctx.raw)}`
-            }
-          }
-        }
+      if (modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
       }
-    });
 
-    const dailyLabels = JSON.parse(document.getElementById('daily-labels').textContent);
-    const dailyValues = JSON.parse(document.getElementById('daily-values').textContent);
+      const txMap = JSON.parse(mapEl.textContent);
+      const items = txMap[btn.dataset.catId] || [];
 
-    new Chart(document.getElementById('dailyTrendChart'), {
-      type: 'bar',
-      data: {
-        labels: dailyLabels,
-        datasets: [{
-          data: dailyValues,
-          backgroundColor: '#7C5CFC',
-          borderRadius: 8,
-          maxBarThickness: 28,
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              label: (ctx) => formatIDR(ctx.raw)
-            }
-          }
-        },
-        scales: {
-          x: { grid: { display: false } },
-          y: {
-            beginAtZero: true,
-            grid: { color: '#F1F5F9' },
-            ticks: {
-              callback: (v) => 'Rp ' + (v >= 1000 ? (v / 1000) + 'k' : v)
-            }
-          }
-        }
+      document.getElementById('catModalDot').style.backgroundColor = btn.dataset.catColor || '#7C5CFC';
+      document.getElementById('catModalTitle').textContent = btn.dataset.catName;
+      document.getElementById('catModalSubtitle').textContent = `${btn.dataset.catTotal} • ${btn.dataset.catPercent}%`;
+
+      listEl.innerHTML = '';
+      items.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'rounded-2xl border border-slate-100 bg-slate-50/80 px-3.5 py-3 flex items-center justify-between gap-3';
+
+        const left = document.createElement('div');
+        left.className = 'min-w-0 flex-1';
+        const title = document.createElement('p');
+        title.className = 'truncate text-sm font-semibold text-slate-900';
+        title.textContent = item.title;
+        const meta = document.createElement('p');
+        meta.className = 'mt-0.5 truncate text-[11px] text-slate-500';
+        meta.textContent = item.notes ? `${item.date} • ${item.payment} • ${item.notes}` : `${item.date} • ${item.payment}`;
+        left.appendChild(title);
+        left.appendChild(meta);
+
+        const amt = document.createElement('p');
+        amt.className = `shrink-0 text-xs sm:text-sm font-bold tabular-nums ${item.is_income ? 'text-emerald-600' : 'text-rose-500'}`;
+        amt.textContent = item.amount;
+
+        row.appendChild(left);
+        row.appendChild(amt);
+        listEl.appendChild(row);
+      });
+
+      modal.classList.remove('hidden', 'is-closing');
+      modal.classList.add('flex');
+    };
+
+    window.closeCategoryDetailModal = function() {
+      const modal = document.getElementById('categoryDetailModal');
+      if (typeof closeModalWithSlideOut === 'function') {
+        closeModalWithSlideOut(modal);
+      } else if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
       }
-    });
+    };
+
+    (() => {
+      if (typeof Chart === 'undefined') return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const formatIDR = (val) => 'Rp ' + Number(val).toLocaleString('id-ID');
+
+      const donutCanvas = document.getElementById('categoryDonutChart');
+      const donutLabelsEl = document.getElementById('donut-labels');
+      if (donutCanvas && donutLabelsEl) {
+        const donutLabels = JSON.parse(donutLabelsEl.textContent);
+        const donutValues = JSON.parse(document.getElementById('donut-values').textContent);
+        const donutColors = JSON.parse(document.getElementById('donut-colors').textContent);
+
+        new Chart(donutCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: donutLabels,
+            datasets: [{
+              data: donutValues,
+              backgroundColor: donutColors,
+              borderWidth: 3,
+              borderColor: isDark ? '#171a24' : '#ffffff',
+              borderRadius: 8,
+              spacing: 3,
+            }]
+          },
+          options: {
+            cutout: '72%',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.label}: ${formatIDR(ctx.raw)}`
+                }
+              }
+            }
+          }
+        });
+      }
+
+      const dailyCanvas = document.getElementById('dailyTrendChart');
+      const dailyLabelsEl = document.getElementById('daily-labels');
+      if (dailyCanvas && dailyLabelsEl) {
+        const dailyLabels = JSON.parse(dailyLabelsEl.textContent);
+        const dailyValues = JSON.parse(document.getElementById('daily-values').textContent);
+
+        new Chart(dailyCanvas, {
+          type: 'bar',
+          data: {
+            labels: dailyLabels,
+            datasets: [{
+              data: dailyValues,
+              backgroundColor: '#7C5CFC',
+              borderRadius: 8,
+              maxBarThickness: 28,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => formatIDR(ctx.raw)
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: isDark ? '#94a3b8' : '#64748b' }
+              },
+              y: {
+                beginAtZero: true,
+                grid: { color: isDark ? '#252a3b' : '#F1F5F9' },
+                ticks: {
+                  color: isDark ? '#94a3b8' : '#64748b',
+                  callback: (v) => 'Rp ' + (v >= 1000 ? (v / 1000) + 'k' : v)
+                }
+              }
+            }
+          }
+        });
+      }
+    })();
   </script>
   {% else %}
   <div class="card-surface rounded-3xl p-10 text-center">

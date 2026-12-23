@@ -159,6 +159,12 @@ TRANSLATIONS = {
         'msg_recurring_toggled': 'Status jadwal berulang diperbarui.',
         'msg_recurring_deleted': 'Jadwal transaksi berulang dihapus.',
         'msg_recurring_processed': '{count} transaksi berulang otomatis dicatat.',
+        'theme_section': 'Tampilan (Light / Dark Mode)',
+        'theme_desc': 'Pilih tema terang atau gelap yang nyaman untuk mata Anda.',
+        'theme_light': 'Light Mode',
+        'theme_dark': 'Dark Mode',
+        'msg_theme_light': 'Tampilan diubah ke Light Mode.',
+        'msg_theme_dark': 'Tampilan diubah ke Dark Mode.',
     },
     'en': {
         'app_name': 'SakuCatat',
@@ -315,6 +321,12 @@ TRANSLATIONS = {
         'msg_recurring_toggled': 'Recurring schedule status updated.',
         'msg_recurring_deleted': 'Recurring schedule deleted.',
         'msg_recurring_processed': '{count} recurring transaction(s) logged automatically.',
+        'theme_section': 'Appearance (Light / Dark Mode)',
+        'theme_desc': 'Choose between a bright or dark interface theme.',
+        'theme_light': 'Light Mode',
+        'theme_dark': 'Dark Mode',
+        'msg_theme_light': 'Switched to Light Mode.',
+        'msg_theme_dark': 'Switched to Dark Mode.',
     },
 }
 

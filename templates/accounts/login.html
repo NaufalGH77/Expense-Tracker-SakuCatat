@@ -1,27 +1,38 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="{{ lang }}">
+<html lang="{{ lang }}" class="{% if theme == 'dark' %}dark{% endif %}">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>{{ t.auth_login_title }} — {{ t.app_name }}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/logo.svg' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261222">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261224d">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('sakucatat_theme');
+      if ((saved || '{{ theme|default:"light" }}') === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
 </head>
+
 <body class="min-h-screen flex items-center justify-center px-4 py-10">
   <div class="w-full max-w-md space-y-5">
     <!-- Top Brand + Language Switcher -->
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="flex h-10 w-10 items-center justify-center rounded-2xl hero-lavender text-white shadow-sm">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16 12h5" />
-          </svg>
-        </div>
+        <img src="{% static 'images/logo.svg' %}" alt="{{ t.app_name }}"
+          class="h-10 w-10 shrink-0 rounded-xl shadow-sm">
         <div>
           <p class="text-base font-bold text-slate-900">{{ t.app_name }}</p>
           <p class="text-xs text-slate-500">{{ t.app_tagline }}</p>
@@ -32,12 +43,14 @@
         <form method="post" action="{% url 'expenses:set_language' 'id' %}">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
-          <button type="submit" class="rounded-full px-2.5 py-1 text-xs font-semibold cursor-pointer {% if lang == 'id' %}bg-slate-900 text-white{% else %}text-slate-500{% endif %}">ID</button>
+          <button type="submit"
+            class="rounded-full px-2.5 py-1 text-xs font-semibold cursor-pointer {% if lang == 'id' %}bg-slate-900 text-white{% else %}text-slate-500{% endif %}">ID</button>
         </form>
         <form method="post" action="{% url 'expenses:set_language' 'en' %}">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
-          <button type="submit" class="rounded-full px-2.5 py-1 text-xs font-semibold cursor-pointer {% if lang == 'en' %}bg-slate-900 text-white{% else %}text-slate-500{% endif %}">EN</button>
+          <button type="submit"
+            class="rounded-full px-2.5 py-1 text-xs font-semibold cursor-pointer {% if lang == 'en' %}bg-slate-900 text-white{% else %}text-slate-500{% endif %}">EN</button>
         </form>
       </div>
     </div>
@@ -72,12 +85,13 @@
           </label>
           {{ field }}
           {% if field.errors %}
-            <p class="mt-1 text-xs font-medium text-rose-600">{{ field.errors|join:", " }}</p>
+          <p class="mt-1 text-xs font-medium text-rose-600">{{ field.errors|join:", " }}</p>
           {% endif %}
         </div>
         {% endfor %}
 
-        <button type="submit" class="w-full rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition cursor-pointer">
+        <button type="submit"
+          class="w-full rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition cursor-pointer">
           {{ t.auth_login_btn }}
         </button>
       </form>
@@ -91,4 +105,5 @@
     </div>
   </div>
 </body>
+
 </html>

@@ -213,3 +213,197 @@ body {
 .modal-backdrop-anim.is-closing .modal-panel-scale {
   animation: modalSlideOut 0.22s cubic-bezier(0.4, 0, 1, 1) both;
 }
+
+
+/* Mobile Card Stack Page Transition & Active Icon Scale Animation */
+@keyframes cardStackIn {
+  from {
+    opacity: 0;
+    transform: translateX(28px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes cardStackOut {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0.55;
+    transform: translateX(-18px) scale(0.95);
+  }
+}
+
+@keyframes activeIconPop {
+  0% {
+    transform: scale(0.88);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1.12);
+  }
+}
+
+@media (max-width: 767px) {
+  .mobile-page-stage {
+    animation: cardStackIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-origin: center top;
+    will-change: transform, opacity;
+  }
+
+  .mobile-page-stage.is-leaving {
+    animation: cardStackOut 0.16s cubic-bezier(0.4, 0, 1, 1) both;
+    pointer-events: none;
+  }
+}
+
+.mobile-nav-item svg {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mobile-nav-item.is-active svg {
+  animation: activeIconPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.mobile-nav-item:active svg {
+  transform: scale(0.9);
+}
+
+
+/* Mobile Curved-Bump Bottom Navigation */
+.mobile-curved-nav {
+  background-color: #161822;
+  box-shadow: 0 -6px 28px -8px rgba(15, 23, 42, 0.35);
+}
+
+.nav-active-bump {
+  position: absolute;
+  top: -18px;
+  left: 0;
+  width: 72px;
+  height: 72px;
+  pointer-events: none;
+  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+  z-index: 0;
+}
+
+.mobile-nav-item {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+}
+
+.mobile-nav-item.is-active {
+  transform: translateY(-10px);
+  color: #ffffff;
+}
+
+.mobile-nav-item.is-active .nav-icon-circle {
+  background: linear-gradient(135deg, #6d4ef2 0%, #8a6eff 100%);
+  box-shadow: 0 6px 16px -4px rgba(124, 92, 252, 0.6);
+  transform: scale(1.08);
+}
+
+.nav-icon-circle {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, box-shadow 0.25s ease;
+}
+
+
+/* Dark Mode Theme Overrides */
+html.dark {
+  --canvas-bg: #0f1117;
+  --surface-border: #232736;
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #0f1117;
+  color: #f1f5f9;
+}
+
+html.dark aside {
+  background-color: #131620 !important;
+  border-color: #232736 !important;
+}
+
+html.dark .card-surface {
+  background: #171a24 !important;
+  border-color: #232736 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -16px rgba(0, 0, 0, 0.6);
+}
+
+html.dark .bg-white {
+  background-color: #171a24 !important;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/80 {
+  background-color: #1e2230 !important;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/80 {
+  background-color: #252a3b !important;
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/90 {
+  border-color: #282d3e !important;
+}
+
+html.dark .text-slate-900 {
+  color: #f8fafc !important;
+}
+
+html.dark .text-slate-800,
+html.dark .text-slate-700 {
+  color: #e2e8f0 !important;
+}
+
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark .bg-slate-900 {
+  background-color: #7c5cfc !important;
+  color: #ffffff !important;
+}
+
+html.dark .bg-slate-900:hover,
+html.dark .hover\:bg-slate-800:hover {
+  background-color: #6945f5 !important;
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover {
+  background-color: #232838 !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #1e2230 !important;
+  color: #f8fafc !important;
+  border-color: #2e3448 !important;
+}
+
+html.dark .striped-track {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #252a3b,
+    #252a3b 4px,
+    #1e2230 4px,
+    #1e2230 8px
+  );
+}

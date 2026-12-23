@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="sakucatatGrad" x1="12" y1="108" x2="108" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#613AF5"/>
+      <stop offset="55%" stop-color="#7C5CFC"/>
+      <stop offset="100%" stop-color="#A68BFF"/>
+    </linearGradient>
+  </defs>
+  <!-- Squircle background -->
+  <rect x="4" y="4" width="112" height="112" rx="34" fill="url(#sakucatatGrad)"/>
+  <!-- Wallet outline -->
+  <rect x="28" y="37" width="64" height="46" rx="10" stroke="#FFFFFF" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Two card/note lines on the left -->
+  <line x1="39" y1="53" x2="55" y2="53" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+  <line x1="39" y1="65" x2="50" y2="65" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+  <!-- Wallet clasp on the right -->
+  <path d="M92 50H77C71.477 50 67 54.477 67 60C67 65.523 71.477 70 77 70H92" stroke="#FFFFFF" stroke-width="5.5" stroke-linejoin="round"/>
+  <circle cx="77" cy="60" r="3.5" fill="#FFFFFF"/>
+</svg>

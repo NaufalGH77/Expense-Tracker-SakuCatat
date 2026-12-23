@@ -392,3 +392,19 @@ def set_language(request, lang_code):
     if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
         next_url = '/'
     return redirect(next_url)
+
+
+@require_POST
+def set_theme(request, theme_mode):
+    """Persist active UI theme ('light' or 'dark') in session and redirect back."""
+    lang = get_active_language(request)
+    t = get_translations(lang)
+    if theme_mode in ('light', 'dark'):
+        request.session['ui_theme'] = theme_mode
+        request.session.modified = True
+        messages.info(request, t['msg_theme_dark'] if theme_mode == 'dark' else t['msg_theme_light'])
+
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER') or '/settings/'
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+        next_url = '/settings/'
+    return redirect(next_url)

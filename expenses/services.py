@@ -4,7 +4,7 @@ from decimal import Decimal
 from django.db.models import Sum
 from django.utils import timezone
 
-from .i18n import format_idr, get_translations
+from .i18n import PAYMENT_LABELS, format_date_long, format_idr, get_translations
 from .models import Budget, Category, Expense, RecurringTransaction
 
 DEFAULT_CATEGORIES = [
@@ -320,11 +320,27 @@ def build_report_data(user, target_month_start, lang='id', tx_type=Expense.TYPE_
         amt = row['amount'] or Decimal('0')
         pct = round((float(amt) / float(total_expenses)) * 100, 1) if total_expenses > 0 else 0.0
         category_breakdown.append({
+            'id': row['category__id'],
             'name': name,
             'color': row['category__color'],
             'icon': row['category__icon'],
             'amount': amt,
             'percent': pct,
+        })
+
+    payment_map = PAYMENT_LABELS.get(lang, PAYMENT_LABELS['id'])
+    category_transactions_map = {}
+    for tx in month_qs.order_by('-expense_date', '-created_at'):
+        cid = str(tx.category_id)
+        if cid not in category_transactions_map:
+            category_transactions_map[cid] = []
+        category_transactions_map[cid].append({
+            'title': tx.title,
+            'amount': format_idr(tx.amount, signed=True, sign_char='+' if tx.transaction_type == Expense.TYPE_INCOME else '-'),
+            'date': format_date_long(tx.expense_date, lang),
+            'payment': payment_map.get(tx.payment_method, tx.payment_method),
+            'notes': tx.notes,
+            'is_income': tx.transaction_type == Expense.TYPE_INCOME,
         })
 
     daily_rows = (
@@ -339,6 +355,7 @@ def build_report_data(user, target_month_start, lang='id', tx_type=Expense.TYPE_
         'tx_type': tx_type,
         'total_expenses': total_expenses,
         'category_breakdown': category_breakdown,
+        'category_transactions_map': category_transactions_map,
         'chart_labels': [c['name'] for c in category_breakdown],
         'chart_values': [int(c['amount']) for c in category_breakdown],
         'chart_colors': [c['color'] for c in category_breakdown],

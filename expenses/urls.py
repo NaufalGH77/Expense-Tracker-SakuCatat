@@ -17,4 +17,5 @@ urlpatterns = [
     path('plan/recurring/<int:pk>/delete/', views.recurring_delete, name='recurring_delete'),
     path('settings/', views.settings_view, name='settings'),
     path('set-language/<str:lang_code>/', views.set_language, name='set_language'),
+    path('set-theme/<str:theme_mode>/', views.set_theme, name='set_theme'),
 ]
